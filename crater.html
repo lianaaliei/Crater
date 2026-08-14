@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CRATER</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { background:#05060a; height:100%; overflow:hidden; font-family:'Courier New', monospace; }
+  #wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; gap:8px; }
+  #frame { position:relative; border:1px solid #2a2f3d; box-shadow:0 0 60px rgba(120,150,255,0.12); }
+  canvas { display:block; }
+  #hud {
+    position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between;
+    padding:10px 16px; pointer-events:none; color:#eef1fa; font-size:12px; letter-spacing:1px;
+  }
+  .pbar-wrap { width:150px; height:14px; background:#1a1d28; border:1px solid #333a4d; position:relative; }
+  .pbar { height:100%; width:100%; transition:width 0.25s; }
+  #p1bar { background:linear-gradient(90deg,#5ec8ff,#7ef9ff); }
+  #p2bar { background:linear-gradient(90deg,#ff5e7e,#ff9e5e); }
+  .pinfo { display:flex; align-items:center; gap:6px; }
+  #turn-indicator {
+    position:absolute; top:34px; left:0; right:0; text-align:center;
+    font-size:13px; letter-spacing:2px; color:#ffe27e; pointer-events:none;
+    text-shadow:0 0 8px rgba(255,226,126,0.5);
+  }
+  #wind-wrap {
+    position:absolute; top:0; left:50%; transform:translateX(-50%); top:8px;
+    display:flex; flex-direction:column; align-items:center; color:#9aa3c0; font-size:10px; pointer-events:none;
+  }
+  #controls-hint {
+    position:absolute; bottom:8px; left:0; right:0; text-align:center; color:#5a6b8a; font-size:11px; pointer-events:none;
+  }
+  #aim-readout {
+    position:absolute; bottom:30px; left:0; right:0; text-align:center; color:#7ef9ff; font-size:12px; pointer-events:none;
+    letter-spacing:1px;
+  }
+  #overlay {
+    position:absolute; inset:0; background:rgba(4,4,8,0.88);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+    color:#eef1fa; text-align:center;
+  }
+  #overlay.hidden { display:none; }
+  #overlay h1 { font-size:40px; letter-spacing:8px; background:linear-gradient(90deg,#7ef9ff,#ffe27e); -webkit-background-clip:text; background-clip:text; color:transparent; }
