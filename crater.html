@@ -143,3 +143,35 @@
     for (let x=0;x<W;x++) { if (x===0) tctx.moveTo(x,heights[x]); else tctx.lineTo(x,heights[x]); }
     tctx.stroke();
   }
+
+  function carveCrater(x, y, radius) {
+    tctx.save();
+    tctx.globalCompositeOperation = 'destination-out';
+    tctx.beginPath();
+    tctx.arc(x, y, radius, 0, Math.PI*2);
+    tctx.fill();
+    tctx.restore();
+  }
+
+  function terrainAlphaAt(x, y) {
+    if (x<0||x>=W||y<0||y>=H) return 0;
+    const d = tctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
+    return d[3];
+  }
+
+  function groundHeightAt(x) {
+    x = Math.round(clamp(x,0,W-1));
+    for (let y=0; y<H; y+=2) {
+      if (terrainAlphaAt(x,y) > 100) return y;
+    }
+    return H;
+  }
+
+  // ---------------- entities ----------------
+  let state;
+  const GRAVITY = 340; // px/s^2
+  const TANK_W = 26, TANK_H = 14;
+
+  function makeTank(x, color, isAI) {
+    return { x, y: groundHeightAt(x)-TANK_H/2, hp:100, color, isAI, angle: isAI?135:45, power:60, alive:true };
+  }
