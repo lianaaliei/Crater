@@ -41,3 +41,55 @@
   }
   #overlay.hidden { display:none; }
   #overlay h1 { font-size:40px; letter-spacing:8px; background:linear-gradient(90deg,#7ef9ff,#ffe27e); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #overlay p { color:#9aa3c0; font-size:13px; max-width:420px; line-height:1.9; }
+  #overlay .key { color:#7ef9ff; font-weight:bold; }
+  #overlay button { margin-top:8px; background:linear-gradient(135deg,#7ef9ff22,#ffe27e22); border:1px solid #7ef9ff88; color:#eef1fa; padding:11px 28px; font-size:13px; letter-spacing:3px; cursor:pointer; border-radius:4px; }
+  #overlay button:hover { background:linear-gradient(135deg,#7ef9ff44,#ffe27e44); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="frame">
+    <canvas id="game" width="900" height="560"></canvas>
+    <div id="hud">
+      <div class="pinfo"><span style="color:#7ef9ff">P1</span><div class="pbar-wrap"><div class="pbar" id="p1bar"></div></div><span id="p1hp">100</span></div>
+      <div class="pinfo"><span id="p2hp">100</span><div class="pbar-wrap"><div class="pbar" id="p2bar"></div></div><span style="color:#ff9e5e">AI</span></div>
+    </div>
+    <div id="wind-wrap">WIND<br><span id="wind-val">→ 0</span></div>
+    <div id="turn-indicator">PLAYER 1's TURN</div>
+    <div id="aim-readout">ANGLE 45°  ·  POWER 60</div>
+    <div id="controls-hint">◄ ► aim angle &nbsp;·&nbsp; ▲ ▼ power &nbsp;·&nbsp; SPACE fire</div>
+    <div id="overlay">
+      <h1>CRATER</h1>
+      <p>
+        Turn-based artillery. <span class="key">◄ ►</span> aim &nbsp;·&nbsp; <span class="key">▲ ▼</span> power<br>
+        <span class="key">SPACE</span> to fire. Wind pushes your shot — watch the arrow.<br><br>
+        Terrain is fully destructible. Dig through mountains, bury your enemy,<br>
+        or blast the ground from under them. First to zero loses.
+      </p>
+      <div id="score-line" style="display:none;font-size:20px;color:#ffe27e;letter-spacing:2px;"></div>
+      <button id="start-btn">DEPLOY</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const W = 900, H = 560;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const terrainCanvas = document.createElement('canvas');
+  terrainCanvas.width = W; terrainCanvas.height = H;
+  const tctx = terrainCanvas.getContext('2d');
+
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('start-btn');
+  const scoreLine = document.getElementById('score-line');
+  const p1barEl = document.getElementById('p1bar');
+  const p2barEl = document.getElementById('p2bar');
+  const p1hpEl = document.getElementById('p1hp');
+  const p2hpEl = document.getElementById('p2hp');
+  const turnIndicator = document.getElementById('turn-indicator');
+  const windValEl = document.getElementById('wind-val');
+  const aimReadout = document.getElementById('aim-readout');
