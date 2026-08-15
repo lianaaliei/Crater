@@ -93,3 +93,53 @@
   const turnIndicator = document.getElementById('turn-indicator');
   const windValEl = document.getElementById('wind-val');
   const aimReadout = document.getElementById('aim-readout');
+
+  const rand = (a,b) => a + Math.random()*(b-a);
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+
+  // ---------------- terrain generation (midpoint displacement) ----------------
+  function generateHeights() {
+    const n = 256; // power-of-two segments across width
+    const heights = new Array(n+1);
+    heights[0] = rand(H*0.45, H*0.62);
+    heights[n] = rand(H*0.45, H*0.62);
+    function displace(lo, hi, roughness) {
+      if (hi - lo <= 1) return;
+      const mid = Math.floor((lo+hi)/2);
+      const avg = (heights[lo] + heights[hi]) / 2;
+      heights[mid] = clamp(avg + rand(-roughness, roughness), H*0.22, H*0.82);
+      displace(lo, mid, roughness*0.58);
+      displace(mid, hi, roughness*0.58);
+    }
+    displace(0, n, 130);
+    // resample to pixel width
+    const px = new Array(W);
+    for (let x=0; x<W; x++) {
+      const t = x/(W-1) * n;
+      const i0 = Math.floor(t), i1 = Math.min(n, i0+1);
+      const f = t - i0;
+      px[x] = heights[i0]*(1-f) + heights[i1]*f;
+    }
+    return px;
+  }
+
+  function drawTerrain(heights) {
+    tctx.clearRect(0,0,W,H);
+    tctx.beginPath();
+    tctx.moveTo(0, H);
+    for (let x=0;x<W;x++) tctx.lineTo(x, heights[x]);
+    tctx.lineTo(W,H);
+    tctx.closePath();
+    const grad = tctx.createLinearGradient(0,H*0.3,0,H);
+    grad.addColorStop(0, '#3a7d44');
+    grad.addColorStop(0.06, '#5a4632');
+    grad.addColorStop(1, '#2e2418');
+    tctx.fillStyle = grad;
+    tctx.fill();
+    // grass cap stroke
+    tctx.strokeStyle = '#6fce6f';
+    tctx.lineWidth = 3;
+    tctx.beginPath();
+    for (let x=0;x<W;x++) { if (x===0) tctx.moveTo(x,heights[x]); else tctx.lineTo(x,heights[x]); }
+    tctx.stroke();
+  }
