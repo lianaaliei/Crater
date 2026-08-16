@@ -175,3 +175,52 @@
   function makeTank(x, color, isAI) {
     return { x, y: groundHeightAt(x)-TANK_H/2, hp:100, color, isAI, angle: isAI?135:45, power:60, alive:true };
   }
+
+  function newRound() {
+    const heights = generateHeights();
+    drawTerrain(heights);
+    const p1 = makeTank(rand(70,150), '#7ef9ff', false);
+    const p2 = makeTank(rand(W-150,W-70), '#ff9e5e', true);
+    state = {
+      p1, p2, turn: 'p1', wind: rand(-45,45),
+      projectile: null, particles: [], shake: 0,
+      mode: 'aiming', // aiming | flying | resolving | over
+      message: ''
+    };
+    settleTank(state.p1); settleTank(state.p2);
+    updateHUD();
+    render();
+  }
+
+  function settleTank(tank) {
+    tank.y = groundHeightAt(tank.x) - TANK_H/2;
+  }
+
+  function applyGravityToTanks() {
+    for (const t of [state.p1, state.p2]) {
+      if (!t.alive) continue;
+      const gy = groundHeightAt(t.x) - TANK_H/2;
+      if (gy > t.y) t.y = gy; // simple snap-to-ground (fast fall for arcade feel)
+    }
+  }
+
+  function burst(x,y,color,n=22,speed=3.4,life=32) {
+    for (let i=0;i<n;i++) {
+      const a = rand(0,Math.PI*2), sp = rand(speed*0.3,speed);
+      state.particles.push({ x,y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:life*rand(0.6,1.2), maxLife:life, color, size:rand(1.5,3.5) });
+    }
+  }
+
+  // ---------------- firing & physics ----------------
+  function fire(tank) {
+    if (state.mode !== 'aiming') return;
+    state.mode = 'flying';
+    const rad = tank.angle * Math.PI/180;
+    const dirX = tank === state.p1 ? 1 : -1;
+    const speed = tank.power * 4.2;
+    state.projectile = {
+      x: tank.x + dirX*TANK_W*0.7, y: tank.y - 8,
+      vx: Math.cos(rad)*speed*dirX, vy: -Math.sin(rad)*speed,
+      trail: [], owner: tank,
+    };
+  }
