@@ -224,3 +224,43 @@
       trail: [], owner: tank,
     };
   }
+
+  function explode(x,y,radius,sourceOwner) {
+    carveCrater(x,y,radius);
+    burst(x,y,'#ffb85e',30,5,34);
+    burst(x,y,'#ff5e3a',18,3.2,22);
+    state.shake = 16;
+
+    for (const t of [state.p1, state.p2]) {
+      if (!t.alive) continue;
+      const d = Math.hypot(t.x-x, t.y-y);
+      if (d < radius*1.6) {
+        const dmg = Math.round(Math.max(0, (1 - d/(radius*1.6)) * 55));
+        t.hp = Math.max(0, t.hp - dmg);
+      }
+    }
+    applyGravityToTanks();
+    updateHUD();
+
+    if (state.p1.hp<=0 || state.p2.hp<=0) {
+      state.mode = 'over';
+      const winner = state.p1.hp<=0 ? 'AI' : 'PLAYER 1';
+      endGame(winner);
+    } else {
+      state.turn = state.turn==='p1' ? 'p2' : 'p1';
+      state.wind = rand(-45,45);
+      state.mode = 'aiming';
+      turnIndicator.textContent = state.turn==='p1' ? "PLAYER 1's TURN" : "AI's TURN";
+      if (state.turn === 'p2') setTimeout(aiTakeTurn, 700);
+    }
+  }
+
+  function stepProjectile(dt) {
+    const p = state.projectile;
+    if (!p) return;
+    p.trail.push([p.x,p.y]);
+    if (p.trail.length>18) p.trail.shift();
+    p.vx += state.wind * 0.06 * dt;
+    p.vy += GRAVITY * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
