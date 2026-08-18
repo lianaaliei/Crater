@@ -350,3 +350,59 @@
     ctx.shadowBlur = 0;
     ctx.restore();
   }
+
+  function render() {
+    ctx.save();
+    if (state.shake>0.3) ctx.translate(rand(-state.shake,state.shake), rand(-state.shake,state.shake));
+    // sky
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#0d1225'); g.addColorStop(1,'#1a2140');
+    ctx.fillStyle = g; ctx.fillRect(-30,-30,W+60,H+60);
+
+    ctx.drawImage(terrainCanvas,0,0);
+
+    for (const t of [state.p1,state.p2]) if (t.hp>0) drawTank(t);
+
+    if (state.projectile) {
+      const p = state.projectile;
+      for (let i=0;i<p.trail.length;i++) {
+        const [tx,ty] = p.trail[i];
+        ctx.globalAlpha = i/p.trail.length*0.6;
+        ctx.fillStyle = '#ffe27e';
+        ctx.beginPath(); ctx.arc(tx,ty,2,0,Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff'; ctx.shadowColor='#ffe27e'; ctx.shadowBlur=10;
+      ctx.beginPath(); ctx.arc(p.x,p.y,3.5,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    for (const pt of state.particles) {
+      ctx.globalAlpha = Math.max(pt.life/pt.maxLife,0);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.size,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  // ---------------- loop ----------------
+  let lastT = performance.now();
+  function loop(t) {
+    const dt = Math.min((t-lastT)/1000, 0.033);
+    lastT = t;
+    if (state) {
+      if (state.mode==='flying') {
+        stepProjectile(dt*2.2);
+        stepProjectile(dt*2.2);
+      }
+      for (let i=state.particles.length-1;i>=0;i--) {
+        const p = state.particles[i];
+        p.x+=p.vx; p.y+=p.vy; p.vx*=0.96; p.vy*=0.96; p.life--;
+        if (p.life<=0) state.particles.splice(i,1);
+      }
+      if (state.shake>0) state.shake*=0.88;
+      render();
+    }
+    requestAnimationFrame(loop);
+  }
