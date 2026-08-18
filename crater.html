@@ -406,3 +406,29 @@
     }
     requestAnimationFrame(loop);
   }
+
+  // ---------------- input ----------------
+  window.addEventListener('keydown', e => {
+    if (!state || state.mode!=='aiming' || state.turn!=='p1') return;
+    const t = state.p1;
+    if (e.key==='ArrowLeft') { t.angle = clamp(t.angle+2,5,175); e.preventDefault(); }
+    else if (e.key==='ArrowRight') { t.angle = clamp(t.angle-2,5,175); e.preventDefault(); }
+    else if (e.key==='ArrowUp') { t.power = clamp(t.power+2,10,100); e.preventDefault(); }
+    else if (e.key==='ArrowDown') { t.power = clamp(t.power-2,10,100); e.preventDefault(); }
+    else if (e.key===' ') { e.preventDefault(); fire(t); }
+    updateHUD();
+  });
+
+  startBtn.addEventListener('click', () => {
+    overlay.classList.add('hidden');
+    overlay.querySelector('h1').textContent = 'CRATER';
+    scoreLine.style.display = 'none';
+    startBtn.textContent = 'DEPLOY';
+    newRound();
+  });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
