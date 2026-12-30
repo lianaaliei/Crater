@@ -53,7 +53,7 @@
     <canvas id="game" width="900" height="560"></canvas>
     <div id="hud">
       <div class="pinfo"><span style="color:#7ef9ff">P1</span><div class="pbar-wrap"><div class="pbar" id="p1bar"></div></div><span id="p1hp">100</span></div>
-      <div class="pinfo"><span id="p2hp">100</span><div class="pbar-wrap"><div class="pbar" id="p2bar"></div></div><span style="color:#ff9e5e">AI</span></div>
+      <div class="pinfo"><span id="p2hp">100</span><div class="pbar-wrap"><div class="pbar" id="p2bar"></div></div><span style="color:#ff9e5e">CPU</span></div>
     </div>
     <div id="wind-wrap">WIND<br><span id="wind-val">→ 0</span></div>
     <div id="turn-indicator">PLAYER 1's TURN</div>
@@ -244,13 +244,13 @@
 
     if (state.p1.hp<=0 || state.p2.hp<=0) {
       state.mode = 'over';
-      const winner = state.p1.hp<=0 ? 'AI' : 'PLAYER 1';
+      const winner = state.p1.hp<=0 ? 'CPU' : 'PLAYER 1';
       endGame(winner);
     } else {
       state.turn = state.turn==='p1' ? 'p2' : 'p1';
       state.wind = rand(-45,45);
       state.mode = 'aiming';
-      turnIndicator.textContent = state.turn==='p1' ? "PLAYER 1's TURN" : "AI's TURN";
+      turnIndicator.textContent = state.turn==='p1' ? "PLAYER 1's TURN" : "CPU's TURN";
       if (state.turn === 'p2') setTimeout(aiTakeTurn, 700);
     }
   }
@@ -274,7 +274,7 @@
     if (terrainAlphaAt(p.x,p.y) > 100) { explode(p.x,p.y,34); state.projectile=null; return; }
   }
 
-  // ---------------- AI ----------------
+  // ---------------- CPU opponent ----------------
   function simulateShot(x0,y0,angleDeg,power,dirX,wind) {
     const rad = angleDeg*Math.PI/180;
     let x=x0, y=y0;
@@ -302,7 +302,7 @@
     const errorScale = 6; // difficulty: lower = harder
     tank.angle = clamp(best.angle + rand(-errorScale,errorScale), 5, 175);
     tank.power = clamp(best.power + rand(-errorScale,errorScale), 20, 100);
-    aimReadout.textContent = `AI ANGLE ${tank.angle.toFixed(0)}°  ·  POWER ${tank.power.toFixed(0)}`;
+    aimReadout.textContent = `CPU ANGLE ${tank.angle.toFixed(0)}°  ·  POWER ${tank.power.toFixed(0)}`;
     setTimeout(() => fire(tank), 500);
   }
 
